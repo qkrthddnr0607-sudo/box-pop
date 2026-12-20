@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#171b2d" />
+    <meta name="description" content="BOX POP! - a tiny pixel-art crate tagging arcade" />
+    <title>BOX POP! — Crate Arcade</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">B</span><span>BOX <b>POP!</b></span></div>
+        <div class="top-stats">
+          <div class="stat-pill"><span class="coin-icon">◆</span><span id="coin-count">0</span><small>COINS</small></div>
+          <div class="stat-pill user-pill" id="user-pill">PLAYER 01</div>
+        </div>
+      </header>
+
+      <main>
+        <section id="home-screen" class="screen active">
+          <div class="hero-card panel">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="live-dot"></span> PIXEL ARCADE • SEASON 01</div>
+              <h1>BOX<br /><em>POP!</em></h1>
+              <p>날아오르는 상자를 톡톡!<br />나만의 마킹 도구로 최고 기록에 도전해 봐.</p>
+              <button class="primary-btn big-btn" id="play-button"><span>▶</span> PLAY</button>
+            </div>
+            <div class="hero-art" aria-label="픽셀 상자 일러스트">
+              <div class="spark s1">✦</div><div class="spark s2">✧</div><div class="spark s3">✦</div>
+              <div class="crate crate-back"><i></i></div>
+              <div class="crate crate-front"><i></i><b>?</b></div>
+              <div class="mini-crate">★</div>
+              <div class="platform"></div>
+            </div>
+          </div>
+
+          <div class="home-grid">
+            <button class="menu-card panel" data-screen="shop-screen"><span class="menu-icon">▣</span><span><b>도구 상점</b><small>새로운 마킹 도구 구매</small></span><strong>›</strong></button>
+            <button class="menu-card panel" data-screen="collection-screen"><span class="menu-icon">▤</span><span><b>도구 보관함</b><small>도구 확인 및 장착</small></span><strong>›</strong></button>
+          </div>
+          <div class="tip-line"><span>✦ TIP</span> 콤보를 유지하면 더 많은 코인을 얻을 수 있어!</div>
+        </section>
+
+        <section id="shop-screen" class="screen">
+          <div class="section-heading"><div><div class="eyebrow">ARCADE SUPPLY</div><h2>도구 상점</h2></div><button class="back-btn" data-screen="home-screen">← 로비</button></div>
+          <div id="shop-list" class="item-grid"></div>
+        </section>
+
+        <section id="collection-screen" class="screen">
+          <div class="section-heading"><div><div class="eyebrow">YOUR GEAR</div><h2>도구 보관함</h2></div><button class="back-btn" data-screen="home-screen">← 로비</button></div>
+          <div id="collection-list" class="item-grid"></div>
+        </section>
+
+        <section id="game-screen" class="screen game-screen">
+          <div class="game-heading">
+            <div><div class="eyebrow">CRATE RUSH</div><h2>상자 마킹 챌린지</h2></div>
+            <button class="back-btn" id="leave-game">✕ 나가기</button>
+          </div>
+          <div class="game-hud">
+            <div><small>SCORE</small><b id="score-value">0</b></div>
+            <div><small>TIME</small><b id="time-value">60</b></div>
+            <div><small>COMBO</small><b id="combo-value">x1</b></div>
+            <div><small>RECORD</small><b id="best-value">0</b></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="game-canvas" width="640" height="360" aria-label="상자를 클릭하거나 터치해 마킹하는 게임"></canvas>
+            <div class="canvas-overlay" id="countdown-overlay"><span>3</span><small>준비!</small></div>
+            <div class="game-toast" id="game-toast"></div>
+          </div>
+          <div class="game-controls">
+            <div class="equipped-info"><span class="tool-mini-icon" id="equipped-icon">✎</span><span><small>장착 도구</small><b id="equipped-name">기본 마커</b></span></div>
+            <div class="game-hint">상자를 탭해서 마킹해!</div>
+          </div>
+          <div class="game-bottom"><span>놓친 상자가 바닥에 닿으면 하트가 줄어들어.</span><span id="lives-value">♥ ♥ ♥</span></div>
+        </section>
+      </main>
+      <footer><span>BOX POP! <b>v0.1</b></span><span>MADE FOR DISCORD ACTIVITY</span></footer>
+      <div id="modal-root"></div>
+      <div id="discord-status" class="discord-status">브라우저 미리보기 모드</div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
