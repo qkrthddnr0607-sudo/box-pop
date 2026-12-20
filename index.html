@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#171b2d" />
+    <meta name="description" content="BOX POP! - a tiny pixel-art crate tagging arcade" />
+    <meta name="color-scheme" content="dark" />
+    <title>BOX POP! — Crate Arcade</title>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap');
+:root{font-family:'Space Mono',ui-monospace,monospace;color:#f4f1ff;background:#111426;font-synthesis:none;text-rendering:optimizeLegibility;--bg:#111426;--panel:#1c2138;--panel2:#242a45;--line:#39405f;--muted:#a3a9c4;--yellow:#ffdc68;--pink:#ff7eb6;--cyan:#70e3e3;--green:#8fe0a3}
+*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#31365b 0%,#171b30 45%,#101323 100%)}button{font:inherit;color:inherit;cursor:pointer}#app{width:min(100%,980px);min-height:100vh;margin:auto;padding:18px 24px 14px;display:flex;flex-direction:column}.topbar{display:flex;align-items:center;justify-content:space-between;padding:4px 0 18px;border-bottom:1px solid #343a58}.brand{display:flex;align-items:center;gap:10px;font-family:'Press Start 2P',monospace;font-size:13px;letter-spacing:-1px}.brand b{color:var(--yellow)}.brand-mark{display:grid;place-items:center;width:31px;height:31px;background:var(--pink);color:#20243b;border:3px solid #ffe0ec;box-shadow:3px 3px 0 #8c4771;font-size:15px}.top-stats{display:flex;gap:8px;align-items:center}.stat-pill{display:flex;gap:7px;align-items:center;background:#252a45;border:1px solid #3b4262;padding:7px 11px;border-radius:5px;font-size:12px}.stat-pill small{font-size:9px;color:var(--muted)}.coin-icon{color:var(--yellow)}.user-pill{color:var(--cyan);font-size:10px}main{flex:1;padding:22px 0}.screen{display:none;animation:rise .2s ease}.screen.active{display:block}@keyframes rise{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}.panel{background:linear-gradient(145deg,#242a46,#1a1f35);border:1px solid #3b4262;box-shadow:0 5px 0 #0a0d19,0 12px 24px #080b1780;border-radius:8px}.hero-card{min-height:300px;padding:30px 36px;display:flex;position:relative;overflow:hidden;background:linear-gradient(115deg,#292e50,#202742 58%,#33345a)}.hero-card:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#7783b5 1px,transparent 1px);background-size:19px 19px;opacity:.16;pointer-events:none}.hero-copy{position:relative;z-index:2;width:58%}.eyebrow{font-size:9px;letter-spacing:1.5px;color:var(--cyan);font-weight:700}.live-dot{display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green)}h1{font-family:'Press Start 2P',monospace;font-size:clamp(34px,6vw,58px);line-height:1.28;letter-spacing:-4px;margin:21px 0 13px;text-shadow:4px 4px 0 #111426}h1 em{font-style:normal;color:var(--yellow)}.hero-copy p{font-size:12px;line-height:1.9;color:#c3c8df;margin:0 0 20px}.primary-btn{border:0;background:var(--yellow);color:#27243a;font-weight:700;padding:12px 18px;border-radius:4px;box-shadow:0 4px 0 #a27b38;transition:transform .1s,filter .1s}.primary-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.primary-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a27b38}.big-btn{min-width:158px;font-family:'Press Start 2P',monospace;font-size:12px;padding:16px}.big-btn span{margin-right:8px}.hero-art{position:absolute;right:4%;bottom:21px;width:38%;height:260px;z-index:1}.crate{position:absolute;width:112px;height:96px;clip-path:polygon(12% 0,88% 0,100% 14%,100% 86%,88% 100%,12% 100%,0 86%,0 14%);background:#d79556;border:0;box-shadow:inset 0 0 0 7px #9a5c42}.crate:before,.crate:after{content:"";position:absolute;background:#f2bb75}.crate:before{width:100%;height:9px;top:43px;left:0}.crate:after{height:100%;width:9px;left:51px;top:0}.crate i{position:absolute;inset:12px;border:4px solid #9a5c42;z-index:1}.crate b{position:absolute;z-index:2;left:43px;top:28px;color:#523b40;font-size:27px}.crate-back{right:12px;top:31px;transform:rotate(12deg) scale(.78);background:#7b9ad6;box-shadow:inset 0 0 0 7px #50699d}.crate-front{right:96px;top:117px;transform:rotate(-9deg);animation:float 2.4s ease-in-out infinite}.mini-crate{position:absolute;right:0;top:169px;width:42px;height:38px;display:grid;place-items:center;background:#9e8bdb;color:#fff;border:5px solid #665c9a;transform:rotate(13deg);font-size:18px}.platform{position:absolute;bottom:0;right:10px;width:280px;height:18px;background:#515a80;border-top:5px solid #7c86b0;transform:skewX(-25deg)}.spark{position:absolute;color:var(--yellow);font-size:25px}.s1{top:27px;left:21px}.s2{top:95px;right:0;color:var(--pink)}.s3{bottom:74px;left:42px;color:var(--cyan)}@keyframes float{0%,100%{transform:translateY(0) rotate(-9deg)}50%{transform:translateY(-12px) rotate(-5deg)}}.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.menu-card{display:flex;align-items:center;gap:13px;text-align:left;padding:17px 18px;border-radius:7px;transition:transform .12s,border-color .12s}.menu-card:hover{transform:translateY(-2px);border-color:#717ba9}.menu-card>span:nth-child(2){display:flex;flex-direction:column;gap:5px;flex:1}.menu-icon{width:38px;height:38px;display:grid;place-items:center;background:#343b60;color:var(--yellow);font-size:20px;border-radius:5px}.menu-card b{font-size:13px}.menu-card small{font-size:10px;color:var(--muted)}.menu-card strong{font-size:25px;color:#8b94b8}.tip-line{margin-top:19px;color:#9ba2bf;font-size:10px}.tip-line span{color:var(--yellow);margin-right:7px}.section-heading,.game-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}h2{font-family:'Press Start 2P',monospace;font-size:20px;margin:9px 0 0;letter-spacing:-1px}.back-btn{border:1px solid #4b5376;background:#242a45;border-radius:4px;padding:9px 12px;font-size:10px;color:#cbd0e4}.back-btn:hover{border-color:var(--cyan);color:#fff}.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.item-card{padding:16px;border:1px solid #3c4465;background:#1e243d;border-radius:7px;display:flex;gap:14px;align-items:center;min-height:112px}.item-icon{width:60px;height:60px;flex:none;display:grid;place-items:center;background:#2b3354;border:2px solid #56618d;border-radius:5px;font-size:27px;box-shadow:inset 0 -5px #1a2038}.item-info{flex:1;min-width:0}.item-info h3{font-size:12px;margin:0 0 6px}.item-info p{font-size:10px;line-height:1.6;color:var(--muted);margin:0 0 9px}.item-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.price{font-size:10px;color:var(--yellow)}.tiny-btn{border:1px solid #667196;background:#303958;padding:7px 9px;border-radius:4px;font-size:9px}.tiny-btn:hover{border-color:var(--cyan)}.tiny-btn:disabled{opacity:.45;cursor:not-allowed}.tag{font-size:8px;color:var(--green);border:1px solid #4f8963;padding:3px 5px;border-radius:3px}.game-screen{max-width:760px;margin:auto}.game-heading{margin-bottom:14px}.game-heading h2{font-size:16px}.game-hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.game-hud>div{padding:8px 10px;background:#202641;border:1px solid #394260;border-radius:4px;display:flex;flex-direction:column;gap:4px}.game-hud small{font-size:8px;color:#9ba4c3}.game-hud b{font-size:16px;color:var(--yellow)}.canvas-wrap{position:relative;border:3px solid #4c567e;box-shadow:0 5px 0 #090c18;background:#171d35;border-radius:5px;overflow:hidden;touch-action:manipulation}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;cursor:crosshair;touch-action:manipulation}.canvas-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#111426c9;font-family:'Press Start 2P',monospace;font-size:54px;color:var(--yellow);text-shadow:4px 4px #111}.canvas-overlay.show{display:flex}.canvas-overlay small{font-family:'Space Mono',monospace;font-size:12px;color:white;margin-top:13px}.game-toast{position:absolute;top:15px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:bold;color:var(--yellow);text-shadow:2px 2px #111;pointer-events:none;white-space:nowrap}.game-controls{display:flex;justify-content:space-between;align-items:center;padding:12px 2px}.equipped-info{display:flex;align-items:center;gap:9px}.tool-mini-icon{width:33px;height:33px;display:grid;place-items:center;background:#333b5d;border:1px solid #65709a;border-radius:4px;color:var(--yellow);font-size:19px}.equipped-info>span:last-child{display:flex;flex-direction:column;gap:3px}.equipped-info small{font-size:8px;color:var(--muted)}.equipped-info b{font-size:10px}.game-hint{font-size:10px;color:var(--cyan)}.game-bottom{display:flex;justify-content:space-between;border-top:1px solid #343b5b;padding-top:10px;color:#9ca4c1;font-size:9px}#lives-value{color:var(--pink);letter-spacing:3px;font-size:13px}footer{display:flex;justify-content:space-between;border-top:1px solid #303652;padding-top:12px;color:#717a9b;font-size:8px;letter-spacing:1px}footer b{color:#abb2d1}.discord-status{position:fixed;right:8px;bottom:7px;font-size:8px;color:#657091;opacity:.75}#modal-root:empty{display:none}.modal-shade{position:fixed;inset:0;background:#090c18c9;display:grid;place-items:center;padding:18px;z-index:10}.modal{width:min(100%,380px);padding:23px;background:#222943;border:2px solid #59648d;box-shadow:0 7px 0 #080b15;border-radius:7px;text-align:center}.modal h3{font-family:'Press Start 2P',monospace;font-size:16px;line-height:1.7;color:var(--yellow)}.modal p{font-size:11px;line-height:1.8;color:#bec5dd}.modal-actions{display:flex;justify-content:center;gap:9px;margin-top:17px}.secondary-btn{border:1px solid #59648d;background:#303957;border-radius:4px;padding:10px 14px;font-size:10px}.primary-btn.small{font-size:10px;padding:10px 14px}.empty-note{grid-column:1/-1;padding:25px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed #485172;border-radius:6px}
+@media(max-width:640px){#app{padding:12px 12px 10px}.brand{font-size:10px}.topbar{padding-bottom:12px}.stat-pill{padding:6px 8px;font-size:10px}.user-pill{display:none}main{padding:15px 0}.hero-card{min-height:265px;padding:24px 19px}.hero-copy{width:67%}h1{font-size:36px;margin:20px 0 10px}.hero-copy p{font-size:10px}.hero-art{right:-8%;width:48%;height:220px;opacity:.88}.crate-front{right:76px;top:105px;transform:scale(.8) rotate(-9deg)}.crate-back{right:8px;top:30px}.platform{width:220px}.home-grid{gap:9px}.menu-card{padding:13px 10px;gap:8px}.menu-icon{width:31px;height:31px;font-size:16px}.menu-card b{font-size:10px}.menu-card small{font-size:8px}.menu-card strong{font-size:20px}.tip-line{font-size:8px}.item-grid{grid-template-columns:1fr}.item-card{min-height:100px;padding:12px}.section-heading h2{font-size:16px}.game-heading h2{font-size:12px}.game-hud{gap:5px}.game-hud>div{padding:7px}.game-hud small{font-size:7px}.game-hud b{font-size:13px}.game-controls{padding:10px 1px}.game-hint{font-size:8px}.game-bottom{font-size:8px}footer{font-size:7px}.discord-status{display:none}}
+
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">B</span><span>BOX <b>POP!</b></span></div>
+        <div class="top-stats">
+          <div class="stat-pill"><span class="coin-icon">◆</span><span id="coin-count">0</span><small>COINS</small></div>
+          <div class="stat-pill user-pill" id="user-pill">PLAYER 01</div>
+        </div>
+      </header>
+
+      <main>
+        <section id="home-screen" class="screen active">
+          <div class="hero-card panel">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="live-dot"></span> PIXEL ARCADE • SEASON 01</div>
+              <h1>BOX<br /><em>POP!</em></h1>
+              <p>날아오르는 상자를 톡톡!<br />나만의 마킹 도구로 최고 기록에 도전해 봐.</p>
+              <button class="primary-btn big-btn" id="play-button"><span>▶</span> PLAY</button>
+            </div>
+            <div class="hero-art" aria-label="픽셀 상자 일러스트">
+              <div class="spark s1">✦</div><div class="spark s2">✧</div><div class="spark s3">✦</div>
+              <div class="crate crate-back"><i></i></div>
+              <div class="crate crate-front"><i></i><b>?</b></div>
+              <div class="mini-crate">★</div>
+              <div class="platform"></div>
+            </div>
+          </div>
+
+          <div class="home-grid">
+            <button class="menu-card panel" data-screen="shop-screen"><span class="menu-icon">▣</span><span><b>도구 상점</b><small>새로운 마킹 도구 구매</small></span><strong>›</strong></button>
+            <button class="menu-card panel" data-screen="collection-screen"><span class="menu-icon">▤</span><span><b>도구 보관함</b><small>도구 확인 및 장착</small></span><strong>›</strong></button>
+          </div>
+          <div class="tip-line"><span>✦ TIP</span> 콤보를 유지하면 더 많은 코인을 얻을 수 있어!</div>
+        </section>
+
+        <section id="shop-screen" class="screen">
+          <div class="section-heading"><div><div class="eyebrow">ARCADE SUPPLY</div><h2>도구 상점</h2></div><button class="back-btn" data-screen="home-screen">← 로비</button></div>
+          <div id="shop-list" class="item-grid"></div>
+        </section>
+
+        <section id="collection-screen" class="screen">
+          <div class="section-heading"><div><div class="eyebrow">YOUR GEAR</div><h2>도구 보관함</h2></div><button class="back-btn" data-screen="home-screen">← 로비</button></div>
+          <div id="collection-list" class="item-grid"></div>
+        </section>
+
+        <section id="game-screen" class="screen game-screen">
+          <div class="game-heading">
+            <div><div class="eyebrow">CRATE RUSH</div><h2>상자 마킹 챌린지</h2></div>
+            <button class="back-btn" id="leave-game">✕ 나가기</button>
+          </div>
+          <div class="game-hud">
+            <div><small>SCORE</small><b id="score-value">0</b></div>
+            <div><small>TIME</small><b id="time-value">60</b></div>
+            <div><small>COMBO</small><b id="combo-value">x1</b></div>
+            <div><small>RECORD</small><b id="best-value">0</b></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="game-canvas" width="640" height="360" aria-label="상자를 클릭하거나 터치해 마킹하는 게임"></canvas>
+            <div class="canvas-overlay" id="countdown-overlay"><span>3</span><small>준비!</small></div>
+            <div class="game-toast" id="game-toast"></div>
+          </div>
+          <div class="game-controls">
+            <div class="equipped-info"><span class="tool-mini-icon" id="equipped-icon">✎</span><span><small>장착 도구</small><b id="equipped-name">기본 마커</b></span></div>
+            <div class="game-hint">상자를 탭해서 마킹해!</div>
+          </div>
+          <div class="game-bottom"><span>놓친 상자가 바닥에 닿으면 하트가 줄어들어.</span><span id="lives-value">♥ ♥ ♥</span></div>
+        </section>
+      </main>
+      <footer><span>BOX POP! <b>v0.1</b></span><span>MADE FOR DISCORD ACTIVITY</span></footer>
+      <div id="modal-root"></div>
+      <div id="discord-status" class="discord-status">브라우저 미리보기 모드</div>
+    </div>
+    <script>
+      // Discord Application ID (public Client ID, not the Client Secret).
+      // Replace the placeholder after copying the ID from Developer Portal → General Information.
+      window.BOX_POP_CLIENT_ID = 'PASTE_DISCORD_APPLICATION_ID_HERE';
+    </script>
+    <script type="module">
+
+const $ = (selector) => document.querySelector(selector);
+const STORAGE_KEY = 'box-pop-save-v1';
+const DEFAULT_SAVE = {
+  coins: 250,
+  best: 0,
+  owned: ['marker'],
+  equipped: 'marker',
+  totalTags: 0,
+};
+
+const TOOLS = [
+  { id: 'marker', name: '기본 마커', icon: '✎', price: 0, type: 'single', description: '상자 하나를 정확하게 톡! 기본 도구야.' },
+  { id: 'stamp', name: '와이드 스탬프', icon: '▧', price: 450, type: 'area', description: '큰 도장을 찍어 주변 상자에도 마크를 남겨.' },
+  { id: 'sticker', name: '스티커 팬', icon: '✦', price: 1100, type: 'chain', description: '가까운 상자 2개까지 연달아 마킹해.' },
+  { id: 'magnet', name: '마그넷 태그', icon: '⌁', price: 2100, type: 'magnet', description: '선택한 상자와 가장 가까운 상자를 함께 마킹해.' },
+];
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_SAVE);
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_SAVE),
+      ...parsed,
+      owned: Array.isArray(parsed.owned) && parsed.owned.includes('marker') ? parsed.owned : ['marker'],
+    };
+  } catch (error) {
+    console.warn('Save data could not be loaded:', error);
+    return structuredClone(DEFAULT_SAVE);
+  }
+}
+
+let save = loadSave();
+let currentScreen = 'home-screen';
+let game = null;
+let animationFrame = 0;
+let lastFrame = 0;
+let spawnClock = 0;
+let toastTimeout = 0;
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+  } catch (error) {
+    console.warn('Save data could not be stored:', error);
+  }
+  updateTopbar();
+}
+
+function updateTopbar() {
+  $('#coin-count').textContent = save.coins.toLocaleString('ko-KR');
+}
+
+function showScreen(screenId) {
+  stopGameLoop();
+  document.querySelectorAll('.screen').forEach((screen) => screen.classList.toggle('active', screen.id === screenId));
+  currentScreen = screenId;
+  if (screenId === 'shop-screen') renderShop();
+  if (screenId === 'collection-screen') renderCollection();
+  if (screenId === 'home-screen') renderHome();
+}
+
+function renderHome() {
+  updateTopbar();
+  const best = save.best.toLocaleString('ko-KR');
+  const tip = $('.tip-line');
+  if (tip) tip.innerHTML = `<span>✦ TIP</span> 최고 기록 ${best}점 · 누적 마킹 ${save.totalTags.toLocaleString('ko-KR')}회`;
+}
+
+function makeToolCard(tool, mode) {
+  const owned = save.owned.includes(tool.id);
+  const equipped = save.equipped === tool.id;
+  const buttonLabel = mode === 'shop'
+    ? (owned ? (equipped ? '장착 중' : '보관함에서 장착') : `${tool.price.toLocaleString('ko-KR')} ◆ 구매`)
+    : (equipped ? '장착 중' : '장착하기');
+  const buttonDisabled = mode === 'shop' ? owned : !owned || equipped;
+  return `
+    <article class="item-card">
+      <div class="item-icon" aria-hidden="true">${tool.icon}</div>
+      <div class="item-info">
+        <h3>${tool.name} ${equipped ? '<span class="tag">EQUIPPED</span>' : ''}</h3>
+        <p>${tool.description}</p>
+        <div class="item-meta">
+          ${owned ? '<span class="tag">보유 중</span>' : `<span class="price">◆ ${tool.price.toLocaleString('ko-KR')}</span>`}
+          <button class="tiny-btn" data-tool-action="${mode}" data-tool-id="${tool.id}" ${buttonDisabled ? 'disabled' : ''}>${buttonLabel}</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderShop() {
+  $('#shop-list').innerHTML = TOOLS.map((tool) => makeToolCard(tool, 'shop')).join('');
+}
+
+function renderCollection() {
+  const ownedTools = TOOLS.filter((tool) => save.owned.includes(tool.id));
+  $('#collection-list').innerHTML = ownedTools.length
+    ? ownedTools.map((tool) => makeToolCard(tool, 'collection')).join('')
+    : '<div class="empty-note">아직 보유한 도구가 없어. 상점에서 첫 도구를 만나 봐!</div>';
+}
+
+function showModal({ title, message, primary = '확인', secondary = '', onPrimary = null, onSecondary = null }) {
+  const root = $('#modal-root');
+  root.innerHTML = `
+    <div class="modal-shade" role="presentation">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h3 id="modal-title">${title}</h3>
+        <p>${message}</p>
+        <div class="modal-actions">
+          ${secondary ? '<button class="secondary-btn" id="modal-secondary"></button>' : ''}
+          <button class="primary-btn small" id="modal-primary"></button>
+        </div>
+      </div>
+    </div>`;
+  $('#modal-primary').textContent = primary;
+  if (secondary) $('#modal-secondary').textContent = secondary;
+  $('#modal-primary').addEventListener('click', () => { root.innerHTML = ''; onPrimary?.(); });
+  if (secondary) $('#modal-secondary').addEventListener('click', () => { root.innerHTML = ''; onSecondary?.(); });
+  root.querySelector('.modal-shade').addEventListener('click', (event) => {
+    if (event.target.classList.contains('modal-shade')) root.innerHTML = '';
+  });
+}
+
+function handleToolAction(mode, toolId) {
+  const tool = TOOLS.find((item) => item.id === toolId);
+  if (!tool) return;
+  const owned = save.owned.includes(toolId);
+  if (mode === 'shop' && !owned) {
+    if (save.coins < tool.price) {
+      showModal({ title: '코인이 부족해!', message: `필요한 코인은 ${tool.price.toLocaleString('ko-KR')}개야. 사격장에서 상자를 마킹해 코인을 모아 봐.` });
+      return;
+    }
+    save.coins -= tool.price;
+    save.owned.push(toolId);
+    save.equipped = toolId;
+    persist();
+    renderShop();
+    showModal({ title: 'NEW TOOL!', message: `${tool.name}을(를) 해금했어! 보관함에 추가하고 바로 장착했어.` });
+    return;
+  }
+  if (owned && save.equipped !== toolId) {
+    save.equipped = toolId;
+    persist();
+    if (mode === 'shop') renderShop(); else renderCollection();
+  }
+}
+
+// Canvas arcade game ---------------------------------------------------------
+const canvas = $('#game-canvas');
+const ctx = canvas.getContext('2d', { alpha: false });
+const W = canvas.width;
+const H = canvas.height;
+const CRATE_COLORS = [
+  { face: '#c98755', side: '#96583f', trim: '#f0bd7b', mark: '#553c40' },
+  { face: '#78a2cc', side: '#4d6f9e', trim: '#b2d5f0', mark: '#344b6b' },
+  { face: '#9a83ce', side: '#68549c', trim: '#d2c2ff', mark: '#493b70' },
+  { face: '#79b995', side: '#4e866a', trim: '#b9ebc9', mark: '#365d50' },
+];
+
+function startGame() {
+  save.best = Math.max(save.best, 0);
+  game = {
+    active: false,
+    score: 0,
+    coinsEarned: 0,
+    timeLeft: 60,
+    lives: 3,
+    combo: 0,
+    comboTimer: 0,
+    crates: [],
+    particles: [],
+    texts: [],
+    elapsed: 0,
+    spawnEvery: 900,
+    tags: 0,
+  };
+  $('#score-value').textContent = '0';
+  $('#time-value').textContent = '60';
+  $('#combo-value').textContent = 'x1';
+  $('#best-value').textContent = save.best.toLocaleString('ko-KR');
+  $('#lives-value').textContent = '♥ ♥ ♥';
+  const equipped = TOOLS.find((tool) => tool.id === save.equipped) || TOOLS[0];
+  $('#equipped-icon').textContent = equipped.icon;
+  $('#equipped-name').textContent = equipped.name;
+  showScreen('game-screen');
+  drawGame(0);
+  countdown();
+}
+
+function countdown() {
+  const overlay = $('#countdown-overlay');
+  const number = overlay.querySelector('span');
+  const label = overlay.querySelector('small');
+  let count = 3;
+  overlay.classList.add('show');
+  number.textContent = String(count);
+  label.textContent = '준비!';
+  const tick = () => {
+    if (currentScreen !== 'game-screen' || !game) return;
+    if (count > 1) {
+      count -= 1;
+      number.textContent = String(count);
+      window.setTimeout(tick, 650);
+    } else {
+      number.textContent = 'GO!';
+      label.textContent = '상자를 마킹해!';
+      window.setTimeout(() => {
+        overlay.classList.remove('show');
+        if (currentScreen !== 'game-screen' || !game) return;
+        game.active = true;
+        lastFrame = performance.now();
+        spawnClock = 0;
+        animationFrame = requestAnimationFrame(loop);
+      }, 450);
+    }
+  };
+  window.setTimeout(tick, 650);
+}
+
+function stopGameLoop() {
+  if (animationFrame) cancelAnimationFrame(animationFrame);
+  animationFrame = 0;
+  if (game) game.active = false;
+}
+
+function loop(now) {
+  if (!game?.active || currentScreen !== 'game-screen') return;
+  const dt = Math.min((now - lastFrame) / 1000, 0.035);
+  lastFrame = now;
+  updateGame(dt);
+  drawGame(dt);
+  if (game.timeLeft <= 0 || game.lives <= 0) {
+    finishGame();
+    return;
+  }
+  animationFrame = requestAnimationFrame(loop);
+}
+
+function spawnCrate() {
+  const roll = Math.random();
+  const type = roll > 0.94 ? 'crystal' : roll > 0.83 ? 'gold' : 'normal';
+  const size = type === 'gold' ? 39 : type === 'crystal' ? 35 : 34 + Math.floor(Math.random() * 10);
+  game.crates.push({
+    x: 46 + Math.random() * (W - 92),
+    y: H - 54,
+    size,
+    vy: -205 - Math.random() * 75,
+    vx: (Math.random() - 0.5) * 55,
+    gravity: 410,
+    age: 0,
+    type,
+    palette: CRATE_COLORS[Math.floor(Math.random() * CRATE_COLORS.length)],
+    marked: false,
+    wobble: Math.random() * Math.PI * 2,
+  });
+}
+
+function updateGame(dt) {
+  game.elapsed += dt;
+  game.timeLeft = Math.max(0, game.timeLeft - dt);
+  game.comboTimer = Math.max(0, game.comboTimer - dt);
+  if (game.comboTimer === 0) game.combo = 0;
+  spawnClock += dt * 1000;
+  const spawnInterval = Math.max(470, 900 - game.elapsed * 5);
+  if (spawnClock >= spawnInterval) {
+    spawnClock = 0;
+    spawnCrate();
+    if (Math.random() > 0.55) spawnCrate();
+  }
+
+  for (const crate of game.crates) {
+    crate.age += dt;
+    crate.vy += crate.gravity * dt;
+    crate.x += crate.vx * dt;
+    crate.y += crate.vy * dt;
+    crate.x = Math.max(crate.size / 2 + 8, Math.min(W - crate.size / 2 - 8, crate.x));
+    crate.wobble += dt * 4;
+  }
+  const survivors = [];
+  for (const crate of game.crates) {
+    if (!crate.marked && crate.y - crate.size / 2 > H - 15) {
+      game.lives -= 1;
+      addFloatingText(W / 2, H - 45, 'MISS!', '#ff7eb6');
+      $('#lives-value').textContent = '♥ '.repeat(Math.max(0, game.lives)).trim() || '—';
+    } else if (crate.y < H + 50 && !crate.marked) {
+      survivors.push(crate);
+    }
+  }
+  game.crates = survivors;
+  game.particles = game.particles.filter((p) => {
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 130 * dt;
+    return p.life > 0;
+  });
+  game.texts = game.texts.filter((t) => {
+    t.life -= dt;
+    t.y -= 23 * dt;
+    return t.life > 0;
+  });
+  $('#time-value').textContent = String(Math.ceil(game.timeLeft));
+  $('#combo-value').textContent = `x${Math.max(1, game.combo)}`;
+}
+
+function drawPixelCrate(crate) {
+  const x = Math.round(crate.x - crate.size / 2);
+  const y = Math.round(crate.y - crate.size / 2);
+  const s = Math.round(crate.size);
+  const p = crate.palette;
+  ctx.save();
+  ctx.translate(Math.round(crate.x), Math.round(crate.y));
+  ctx.rotate(Math.sin(crate.wobble) * 0.035);
+  ctx.translate(-Math.round(crate.x), -Math.round(crate.y));
+  ctx.fillStyle = '#0c1122';
+  ctx.fillRect(x + 3, y + s - 1, s, 5);
+  ctx.fillStyle = p.side;
+  ctx.fillRect(x + s - 7, y + 3, 7, s - 3);
+  ctx.fillRect(x + 3, y + s - 7, s - 3, 7);
+  ctx.fillStyle = p.face;
+  ctx.fillRect(x, y, s - 7, s - 7);
+  ctx.fillStyle = p.trim;
+  ctx.fillRect(x + 4, y + 4, s - 15, 4);
+  ctx.fillRect(x + 4, y + 4, 4, s - 15);
+  ctx.fillStyle = p.side;
+  ctx.fillRect(x + 8, y + 9, s - 23, 3);
+  ctx.fillRect(x + 8, y + 9, 3, s - 22);
+  ctx.fillStyle = p.trim;
+  ctx.fillRect(x + Math.floor(s / 2) - 2, y + 8, 4, s - 22);
+  ctx.fillRect(x + 8, y + Math.floor(s / 2) - 2, s - 22, 4);
+  if (crate.type === 'gold') {
+    ctx.fillStyle = '#fff0a0';
+    ctx.fillRect(x + s / 2 - 4, y + s / 2 - 4, 8, 8);
+    ctx.fillStyle = '#8b642b';
+    ctx.fillRect(x + s / 2 - 1, y + s / 2 - 2, 2, 4);
+  } else if (crate.type === 'crystal') {
+    ctx.fillStyle = '#d8fbff';
+    ctx.fillRect(x + s / 2 - 3, y + 8, 6, s - 22);
+    ctx.fillRect(x + 8, y + s / 2 - 3, s - 22, 6);
+  }
+  ctx.restore();
+}
+
+function drawGame() {
+  ctx.fillStyle = '#19213a';
+  ctx.fillRect(0, 0, W, H);
+  // Distant pixel skyline
+  ctx.fillStyle = '#202b49';
+  for (let i = 0; i < 13; i += 1) {
+    const x = i * 54 - 3;
+    const height = 35 + ((i * 19) % 55);
+    ctx.fillRect(x, 244 - height, 40, height);
+    ctx.fillStyle = '#344365';
+    for (let wy = 0; wy < height - 8; wy += 13) ctx.fillRect(x + 8, 218 - height + wy, 5, 5);
+    ctx.fillStyle = '#202b49';
+  }
+  // Stars and floor grid
+  ctx.fillStyle = '#7180a9';
+  for (let i = 0; i < 38; i += 1) {
+    const x = (i * 97 + 23) % W;
+    const y = (i * 47 + 18) % 210;
+    ctx.fillRect(x, y, i % 4 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2);
+  }
+  ctx.fillStyle = '#384766';
+  ctx.fillRect(0, 318, W, 42);
+  ctx.fillStyle = '#66799d';
+  ctx.fillRect(0, 318, W, 5);
+  ctx.fillStyle = '#2c3855';
+  for (let x = -20; x < W + 30; x += 44) ctx.fillRect(x, 334, 25, 5);
+  // Bottom crate generator
+  ctx.fillStyle = '#59698f';
+  ctx.fillRect(263, 330, 114, 24);
+  ctx.fillStyle = '#8798bd';
+  ctx.fillRect(273, 326, 94, 7);
+  ctx.fillStyle = '#222c48';
+  ctx.fillRect(294, 333, 52, 13);
+  ctx.fillStyle = '#70e3e3';
+  ctx.fillRect(314, 336, 12, 3);
+  ctx.fillStyle = '#b5c4e3';
+  ctx.font = '9px monospace';
+  ctx.fillText('BOX MAKER 01', 12, 348);
+  for (const crate of game?.crates || []) drawPixelCrate(crate);
+  for (const particle of game?.particles || []) {
+    ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife);
+    ctx.fillStyle = particle.color;
+    ctx.fillRect(Math.round(particle.x), Math.round(particle.y), particle.size, particle.size);
+  }
+  ctx.globalAlpha = 1;
+  for (const text of game?.texts || []) {
+    ctx.globalAlpha = Math.min(1, text.life * 2);
+    ctx.fillStyle = text.color;
+    ctx.font = 'bold 13px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(text.value, text.x, text.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+  // Crosshair guide
+  ctx.strokeStyle = '#aab9d9';
+  ctx.globalAlpha = 0.28;
+  ctx.strokeRect(9, 9, W - 18, H - 26);
+  ctx.globalAlpha = 1;
+}
+
+function addFloatingText(x, y, value, color) {
+  game.texts.push({ x, y, value, color, life: 0.9 });
+}
+
+function createPop(crate) {
+  const colors = crate.type === 'gold' ? ['#ffe08a', '#fff5bd', '#d59a45'] : crate.type === 'crystal' ? ['#a9f5ff', '#e1ffff', '#78cce5'] : ['#ffdc68', '#ff9bbd', '#8fe0a3'];
+  for (let i = 0; i < 12; i += 1) {
+    const angle = (Math.PI * 2 * i) / 12;
+    const speed = 35 + Math.random() * 100;
+    game.particles.push({ x: crate.x, y: crate.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, size: 3 + Math.floor(Math.random() * 3), color: colors[i % colors.length], life: 0.45 + Math.random() * 0.3, maxLife: 0.75 });
+  }
+}
+
+function markCrate(crate, bonusMultiplier = 1) {
+  if (!crate || crate.marked) return false;
+  crate.marked = true;
+  createPop(crate);
+  game.combo = game.comboTimer > 0 ? Math.min(game.combo + 1, 20) : 1;
+  game.comboTimer = 1.65;
+  const baseScore = crate.type === 'gold' ? 30 : crate.type === 'crystal' ? 20 : 10;
+  const earned = Math.round((crate.type === 'gold' ? 12 : crate.type === 'crystal' ? 8 : 4) * Math.min(3, 1 + Math.floor(game.combo / 5)) * bonusMultiplier);
+  const points = Math.round(baseScore * Math.min(3, 1 + game.combo * 0.08) * bonusMultiplier);
+  game.score += points;
+  game.coinsEarned += earned;
+  game.tags += 1;
+  game.texts.push({ x: crate.x, y: crate.y - 18, value: `+${points}`, color: crate.type === 'gold' ? '#ffe08a' : '#ffffff', life: 0.8 });
+  $('#score-value').textContent = game.score.toLocaleString('ko-KR');
+  $('#combo-value').textContent = `x${Math.max(1, game.combo)}`;
+  return true;
+}
+
+function nearestCrates(origin, range, count) {
+  return game.crates
+    .filter((crate) => !crate.marked && crate !== origin && Math.hypot(crate.x - origin.x, crate.y - origin.y) <= range)
+    .sort((a, b) => Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y))
+    .slice(0, count);
+}
+
+function handleCanvasPointer(event) {
+  if (!game?.active) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * (W / rect.width);
+  const y = (event.clientY - rect.top) * (H / rect.height);
+  const candidates = game.crates.filter((crate) => !crate.marked && Math.abs(x - crate.x) <= crate.size * 0.62 && Math.abs(y - crate.y) <= crate.size * 0.62);
+  candidates.sort((a, b) => Math.hypot(x - a.x, y - a.y) - Math.hypot(x - b.x, y - b.y));
+  const target = candidates[0];
+  if (!target) return;
+  const tool = TOOLS.find((item) => item.id === save.equipped) || TOOLS[0];
+  markCrate(target);
+  if (tool.type === 'area') {
+    nearestCrates(target, 76, 2).forEach((crate) => markCrate(crate, 0.7));
+    addFloatingText(target.x, target.y - 37, 'STAMP!', '#8fe0a3');
+  } else if (tool.type === 'chain') {
+    nearestCrates(target, 115, 2).forEach((crate) => markCrate(crate, 0.8));
+    addFloatingText(target.x, target.y - 37, 'STICKER!', '#ff9fce');
+  } else if (tool.type === 'magnet') {
+    nearestCrates(target, 95, 1).forEach((crate) => markCrate(crate, 1.15));
+    addFloatingText(target.x, target.y - 37, 'MAGNET!', '#70e3e3');
+  }
+}
+
+function finishGame() {
+  stopGameLoop();
+  const oldBest = save.best;
+  save.best = Math.max(save.best, game.score);
+  save.coins += game.coinsEarned;
+  save.totalTags += game.tags;
+  persist();
+  $('#best-value').textContent = save.best.toLocaleString('ko-KR');
+  showModal({
+    title: game.score >= oldBest && game.score > 0 ? 'NEW RECORD!' : 'ROUND CLEAR!',
+    message: `점수 <b>${game.score.toLocaleString('ko-KR')}</b>점 · 마킹 <b>${game.tags}</b>개<br>획득 코인 <b>◆ ${game.coinsEarned}</b><br>최고 기록 ${save.best.toLocaleString('ko-KR')}점`,
+    primary: '다시 플레이',
+    secondary: '로비로',
+    onPrimary: startGame,
+    onSecondary: () => showScreen('home-screen'),
+  });
+}
+
+function quitGame() {
+  if (!game) return showScreen('home-screen');
+  showModal({
+    title: '로비로 돌아갈까?',
+    message: '이번 라운드의 점수와 코인은 라운드가 끝나야 정산돼.',
+    primary: '계속 플레이',
+    secondary: '로비로 나가기',
+    onSecondary: () => { game = null; showScreen('home-screen'); },
+  });
+}
+
+canvas.addEventListener('pointerdown', handleCanvasPointer);
+
+// Discord Embedded App SDK ---------------------------------------------------
+// This prototype only needs the Activity handshake. It does not request user
+// identity or OAuth scopes, so no client secret or token-exchange server is used.
+async function connectDiscord() {
+  const clientId = window.BOX_POP_CLIENT_ID || ''; // Public Discord Application ID
+  const inFrame = window.parent !== window;
+  const status = $('#discord-status');
+  if (!inFrame) {
+    status.textContent = '브라우저 미리보기 모드';
+    return;
+  }
+  if (!clientId || clientId === 'PASTE_DISCORD_APPLICATION_ID_HERE') {
+    status.textContent = 'Discord Application ID 설정 필요';
+    return;
+  }
+  try {
+    status.textContent = 'Discord 연결 중…';
+    const { DiscordSDK } = await import('https://esm.sh/@discord/embedded-app-sdk@2.5.0?bundle');
+    const discordSdk = new DiscordSDK(clientId);
+    await discordSdk.ready();
+    status.textContent = 'DISCORD ACTIVITY 연결됨';
+  } catch (error) {
+    console.error('Discord connection failed:', error);
+    status.textContent = 'Discord 연결 실패 · Application ID와 Activity URL을 확인해 주세요';
+  }
+}
+
+// UI events ------------------------------------------------------------------
+document.addEventListener('click', (event) => {
+  const navButton = event.target.closest('[data-screen]');
+  if (navButton) showScreen(navButton.dataset.screen);
+  const toolButton = event.target.closest('[data-tool-action]');
+  if (toolButton) handleToolAction(toolButton.dataset.toolAction, toolButton.dataset.toolId);
+});
+
+$('#play-button').addEventListener('click', startGame);
+$('#leave-game').addEventListener('click', quitGame);
+
+updateTopbar();
+renderHome();
+drawGame(0);
+connectDiscord();
+
+    </script>
+  </body>
+</html>
