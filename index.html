@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>눈 떠보니 소환수 · SUMMON AI LLM v0.7</title>
+<meta name="claude:search" content="마법 학원에서 소환수로 깨어나는 AI 스토리 채팅이다. 하고 싶은 말과 행동을 자유롭게 입력해 이야기를 이어 간다. 원하는 그림을 배경으로 넣을 수 있다.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3eefc;--card:#fff;--ink:#1d2147;--sub:#5d6288;--line:#cdd2e8;--gold:#f2c14e;--me:#dfe3fb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#090716;--card:#191433;--ink:#eceeff;--sub:#a4a9d0;--line:#343867;--me:#313672}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#090716;--card:#191433;--ink:#eceeff;--sub:#a4a9d0;--line:#343867;--me:#313672}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 'Noto Sans KR',system-ui,sans-serif}
+main{max-width:640px;height:100%;margin:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+h1{font:800 22px 'Noto Sans KR',system-ui,sans-serif;margin:0}
+button,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button{cursor:pointer}button:disabled{opacity:.5}
+.go{background:var(--gold);color:#1d2147;border-color:var(--gold)}
+#setup{overflow:auto;display:flex;flex-direction:column;gap:10px}
+textarea{width:100%;min-height:90px}
+.forms{display:flex;gap:8px}.forms button{flex:1}
+.forms [aria-pressed=true]{outline:3px solid var(--gold)}
+#chat{display:flex;flex:1;min-height:0;flex-direction:column;gap:8px}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.m{white-space:pre-wrap;background:var(--card);border-radius:14px;padding:10px 14px}
+.m.user{background:var(--me);align-self:flex-end;max-width:85%}
+#picks{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:6px}.row input{flex:1;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+body{background:radial-gradient(120% 60% at 50% 0,#7c4dff55,transparent),radial-gradient(90% 50% at 100% 100%,#ff5c8a33,transparent),var(--bg)}
+.art{display:block;width:100%;flex:none;border-radius:16px;height:200px}
+#chat .art{height:110px}
+.btn{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+header div{white-space:nowrap;font-size:13px}h1{font-size:18px}
+.ai-status{font-size:11px;color:var(--sub);letter-spacing:.04em;padding:0 3px}
+.ai-inspector{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.ai-inspector summary{cursor:pointer;font-weight:700;color:var(--ink)}.ai-inspector .stats{padding:8px 0 2px;line-height:1.55;overflow-wrap:anywhere}.ai-inspector button{font-size:12px;padding:6px 9px;margin-top:5px}.token-preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto;margin:5px 0;color:var(--ink)}
+.neural-lab{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;display:flex;flex-direction:column;gap:7px}.neural-lab textarea{min-height:64px;max-height:140px;font-size:12px}.neural-lab .stats{white-space:pre-wrap;line-height:1.55;background:color-mix(in srgb,var(--card) 75%,transparent);padding:8px;border-radius:8px}.neural-lab .lab-actions button{flex:1 1 42%}.neural-lab .token-preview{background:color-mix(in srgb,var(--card) 65%,transparent);border-radius:8px;padding:8px;min-height:38px}.token-lab{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.token-lab label{display:block;color:var(--ink);margin-bottom:5px}.token-lab textarea{min-height:105px;max-height:220px;font-size:12px;line-height:1.5;padding:8px}.lab-hint{font-size:11px;color:var(--sub)}.lab-actions{display:flex;flex-wrap:wrap;gap:5px}.lab-actions button{flex:1 1 42%;margin:0}.lab-actions .go{font-weight:700}
+body.pic{background:linear-gradient(#0007,#0007),var(--pic) center/cover}
+body.pic h1{color:#fff}.m{opacity:.93}
+
+/* Large local LLM panel */
+.llm-panel{border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 88%,transparent);padding:10px 12px;flex:none}
+.llm-panel summary{font-weight:800;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.llm-panel summary::-webkit-details-marker{display:none}
+.llm-panel summary:after{content:'＋';color:var(--sub);font-size:18px}
+.llm-panel[open] summary:after{content:'−'}
+.llm-panel .llm-body{display:flex;flex-direction:column;gap:8px;padding-top:10px}
+.llm-panel select{width:100%;min-height:42px}
+.llm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.llm-actions button{flex:1;min-width:130px}
+.llm-status{font-size:12px;line-height:1.55;color:var(--sub);white-space:pre-wrap;background:color-mix(in srgb,var(--bg) 70%,var(--card));padding:9px;border-radius:9px}
+.llm-note{font-size:12px;line-height:1.55;color:var(--sub)}
+.llm-progress{height:7px;border-radius:99px;background:var(--line);overflow:hidden}
+.llm-progress>i{height:100%;width:0;display:block;background:var(--gold);transition:width .2s}
+
+</style>
+</head>
+<body>
+<main>
+<header><h1>눈 떠보니 소환수</h1><div><label class="btn">그림 넣기<input id="pic" type="file" accept="image/*" hidden></label> <button id="reset">새 이야기</button></div></header>
+<details id="bigModelPanel" class="llm-panel">
+ <summary>모리의 대형 AI 두뇌 <span id="llmBadge" style="font-size:11px;font-weight:400;color:var(--sub)">아직 연결 전</span></summary>
+ <div class="llm-body">
+  <div class="llm-note">API 키 없이 브라우저 안에서 직접 실행하는 언어 모델이야. 첫 실행에는 엔진과 모델 가중치를 인터넷에서 내려받아야 해. 답변 생성과 대화 처리는 기기 안에서 진행돼.</div>
+  <label for="llmModel" style="font-weight:700;font-size:13px">실행할 모델</label>
+  <select id="llmModel">
+   <option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">모바일 우선 · Qwen2.5 0.5B (약 0.95GB GPU 메모리 권장)</option>
+   <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">대화 품질 우선 · Qwen2.5 1.5B (약 1.63GB GPU 메모리 권장)</option>
+  </select>
+  <div class="llm-actions">
+   <button id="loadBigModel" type="button" class="go">대형 AI 불러오기</button>
+  </div>
+  <div class="llm-progress" aria-hidden="true"><i id="llmProgressBar"></i></div>
+  <div class="llm-status" id="llmStatus" aria-live="polite">대형 AI가 아직 준비되지 않았어. 준비 전에는 기존 기본 엔진으로 대화해.</div>
+  <div class="llm-note">필요 조건: HTTPS로 열린 페이지, WebGPU를 지원하는 브라우저, 충분한 기기 메모리. 휴대폰에서 저장된 HTML을 직접 열면 작동하지 않을 수 있으니 GitHub Pages처럼 HTTPS로 제공되는 주소에서 실행해 줘. 모델 변경은 페이지를 새로고침한 뒤 다시 불러와야 해.</div>
+ </div>
+</details>
+<section id="chat">
+<div id="log" aria-live="polite"></div>
+<div id="mode" class="ai-status">기본 답변 (대형 AI 미연결)</div>
+<div class="row"><input id="text" placeholder="모리에게 말을 걸거나, 하고 싶은 행동을 입력해 봐" aria-label="모리에게 할 말이나 행동"><button class="go" id="send">보내기</button></div>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i),KEY='summon-v2';
+
+const makeAIState=()=>({version:'0.1+',chapter:1,scene:'summoning',turns:0,sceneTurns:0,moriTrust:0,playerName:'',playerForm:'',mana:3,flags:{contractSecured:false,runeSeen:false,metMori:false,academyEntered:false},facts:[],memory:{events:[],knownEntities:{},recentTopics:[],promises:[]},tokenizer:{version:'byte-bpe-2',merges:[],trainedSamples:0,trainedChars:0,trainingRuns:0,lastTrainingSource:'starter',encodedMessages:0,totalTokens:0,totalBytes:0,lastTokenIds:[]},lastIntent:'',lastTarget:'',lastAction:'',lastTopic:''});
+let st={world:"별우물 마법학원. 주인은 견습 소환사 '모리'. 겁이 많지만 고집이 세고, 사흘 뒤 승급 시험에서 떨어지면 학원을 떠나야 한다. 나는 현대에서 살다가 모리의 소환수 몸에 빙의했다.",form:'손바닥만 한 하얀 여우',hist:[],ai:makeAIState()},busy=false,sample=null,run=0;
+
+// AI v0.1 강화: 외부 API 없이 문맥 분석, 점수 기반 의도 분류, 구조화 기억, 장면 판단을 수행한다.
+// 대규모 언어 모델은 아니며, 규칙과 상태 추론을 확장해 가는 자체 제작 프로토타입이다.
+function migrateAI(){
+ if(!st.ai||typeof st.ai!=='object')st.ai=makeAIState();
+ const base=makeAIState();
+ for(const k of Object.keys(base))if(st.ai[k]===undefined)st.ai[k]=base[k];
+ if(!st.ai.flags||typeof st.ai.flags!=='object')st.ai.flags={...base.flags};
+ for(const k of Object.keys(base.flags))if(st.ai.flags[k]===undefined)st.ai.flags[k]=base.flags[k];
+ if(!Array.isArray(st.ai.facts))st.ai.facts=[];
+ if(!st.ai.memory||typeof st.ai.memory!=='object')st.ai.memory={...base.memory};
+ for(const k of Object.keys(base.memory))if(st.ai.memory[k]===undefined)st.ai.memory[k]=base.memory[k];
+ if(!Array.isArray(st.ai.memory.events))st.ai.memory.events=[];
+ if(!Array.isArray(st.ai.memory.recentTopics))st.ai.memory.recentTopics=[];
+ if(!Array.isArray(st.ai.memory.promises))st.ai.memory.promises=[];
+ if(!st.ai.memory.knownEntities||typeof st.ai.memory.knownEntities!=='object')st.ai.memory.knownEntities={};
+ if(!st.ai.tokenizer||typeof st.ai.tokenizer!=='object')st.ai.tokenizer={...base.tokenizer};
+ for(const k of Object.keys(base.tokenizer))if(st.ai.tokenizer[k]===undefined)st.ai.tokenizer[k]=base.tokenizer[k];
+ if(!Array.isArray(st.ai.tokenizer.merges))st.ai.tokenizer.merges=[];
+ if(!Array.isArray(st.ai.tokenizer.lastTokenIds))st.ai.tokenizer.lastTokenIds=[];
+ st.ai.version='0.2-tokenizer';
+}
+function cleanText(s){return String(s||'').normalize('NFC').toLowerCase().replace(/[“”‘’]/g,'').replace(/[!?？！]+/g,' ').replace(/[.,，。~…]+/g,' ').replace(/\s+/g,' ').trim()}
+function hasAny(s,words){return words.some(w=>s.includes(w))}
+function uniquePush(arr,value,max=24){if(!value)return;if(!arr.includes(value))arr.push(value);while(arr.length>max)arr.shift()}
+function rememberFact(value){
+ if(!value)return;
+ uniquePush(st.ai.facts,value,40);
+ if(st.ai.memory)uniquePush(st.ai.memory.events,value,60);
+}
+function addTopic(words){
+ for(const w of words||[])if(w.length>1)uniquePush(st.ai.memory.recentTopics,w,12);
+}
+const ENTITY_MAP=[
+ {name:'모리',words:['모리','주인','소녀','소환사','그 애','그아이','걔']},
+ {name:'교관',words:['교관','선생','선생님','교수','감독관']},
+ {name:'소환진',words:['소환진','마법진','룬','문양','진의','계약진']},
+ {name:'학생들',words:['학생','아이들','구경꾼','주변 사람','학생들']},
+ {name:'시험장',words:['시험장','강당','교실','학원']},
+ {name:'도서관',words:['도서관','책장','서고','책']},
+ {name:'훈련장',words:['훈련장','연습장','연무장','훈련실']}
+];
+function detectTarget(s){
+ let best='상황',bestScore=0;
+ for(const e of ENTITY_MAP){let score=0;for(const w of e.words)if(s.includes(w))score+=w.length>2?2:1;if(score>bestScore){best=e.name;bestScore=score}}
+ if(bestScore)return best;
+ if(/(그거|그것|거기|그곳|그 사람|그 애|걔|아까 말한|방금 말한)/.test(s)&&st.ai.lastTarget)return st.ai.lastTarget;
+ return '상황';
+}
+const STOP_WORDS=new Set(['나는','내가','너는','너를','너희','그리고','하지만','그냥','정말','지금','여기','저기','이것','그것','저것','하는','한다','하고','있는','있다','없다','에게','에서','으로','에게서','좀','너무','조금','아주','그','저','이','것','수','등','및','또','응','아니','해줘','해봐','할래','싶어','싶다','했다','한다','하면','해서','하고','있는','있던','같아','같은','정도']);
+function extractKeywords(s){
+ const words=String(s||'').split(/[^가-힣a-z0-9]+/i).filter(w=>(w.length>1||['빛','책','용','꿈','불','물','집','문','숲','별','룬'].includes(w))&&!STOP_WORDS.has(w));
+ return [...new Set(words)].slice(0,10);
+}
+function keywordForms(word){
+ const forms=[word];
+ const endings=['한다고','한다는','한다고는','했어','했지','하는','한','해줘','해요','해','한다','은','는','이','가','을','를','에','에서','으로','로','와','과','도','만','야','이야','라고','이라고','인가','일까','건'];
+ for(const ending of endings)if(word.endsWith(ending)&&word.length-ending.length>=1)forms.push(word.slice(0,-ending.length));
+ if(word.length>=3)forms.push(word.slice(0,2));
+ return [...new Set(forms.filter(Boolean))];
+}
+const INTENT_RULES=[
+ ['status',8,/(상태|능력치|스탯|체력|마나|레벨|내 정보|기억 목록|기억한 것|관계 수치)/],
+ ['identity',8,/(내 이름은|나를 .{1,12}(라고|이라고) 불러|내 모습은|내 몸은|나는 .{0,12}(여우|고양이|늑대|토끼|용|드래곤|정령|슬라임))/],
+ ['stop',7,/(그만|멈춰|멈추|중단|취소|하지 마|하지마|그 행동을 멈춰)/],
+ ['interrupt',6,/(방해|끊어|중단시켜|주문을 깨|계약을 막|저지)/],
+ ['observe',5,/(살펴|관찰|둘러|자세히 봐|쳐다|바라|확인해|주시|주변을 봐|훑어|유심히|읽어 본|살핀)/],
+ ['interact',5,/(건드|만지|누르|잡아|손을 뻗|손을 내밀|고개를 끄덕|고개를 젓|꼬리를 흔들|귀를 세우|밟아|문지르|열어 봐|열어본)/],
+ ['magic',5,/(마법|마나|마력|능력|기운을|빛을 내|소환|주문을 외|힘을 써|마나를 모아)/],
+ ['attack',5,/(공격|때려|때린|물어뜯|할퀴|차버|부숴|부수|파괴|던져|쏴|찌르|들이받)/],
+ ['defend',5,/(지켜|보호|방어|막아|가려|피해|회피|숨는다|구해|구조|감싸)/],
+ ['move',5,/(다가가|다가간|이동|걸어|뛰어|달려|점프|올라가|내려가|따라가|교실로|복도로|밖으로|안으로|나간다|들어간다|향한다|가자|도망)/],
+ ['comfort',5,/(안심|위로|달래|괜찮아|걱정|미안|고마|믿어|도와줄|함께|울지|괜찮다고|잘했어)/],
+ ['wait',4,/(기다려|기다린|가만히|잠깐 기다|쉰다|휴식|잔다|잠든|지켜본다)/],
+ ['think',4,/(생각|고민|계획|작전|방법|추리|추측|분석)/],
+ ['talk',3,/(말한다|말해|말을 건|말을 걸|대화|이야기|대답|물어|질문|외친|소리친|불러|인사|안녕|반갑|이름을)/],
+ ['reaction',2,/^(응|네|그래|좋아|알겠어|ㅇㅇ|웅|아니|싫어|ㄴㄴ|맞아|그렇구나)$/]
+];
+function parseIntent(raw){
+ const s=cleanText(raw),target=detectTarget(s),keywords=extractKeywords(s),scores={};
+ for(const [name,weight,re] of INTENT_RULES){if(re.test(s))scores[name]=weight}
+ const question=/(\?|왜|뭐야|뭐지|누구야|누구지|어디야|어디지|어떻게|괜찮아\s*$|맞아\s*$|있어\s*$|이름이|무슨|어떤|인가|나요|일까|뭘까|누구인지|어디인지)/.test(String(raw||''));
+ if(question)scores.question=6;
+ if(/(내 이름|내 정체|내가 누구|내 모습|내 몸|내가 어떤)/.test(s))scores.identity=10;
+ if(/(상태|능력치|스탯|마나|체력|기억한 것|내 정보)/.test(s))scores.status=10;
+ // 부정된 행동은 실제 행동으로 오인하지 않도록 점수를 제거한다.
+ const negated=[
+  ['attack',/(공격|때리|물어뜯|할퀴|부수|파괴).{0,5}(하지 마|하지마|말고|않|안 해|못 해)/],
+  ['magic',/(마법|마나|주문|능력).{0,5}(쓰지 마|사용하지|하지 마|하지마|말고|않|안 해)/],
+  ['move',/(이동|다가가|가|뛰|도망).{0,5}(하지 마|하지마|말고|않|안 해)/],
+  ['defend',/(막|방어|보호).{0,5}(하지 마|하지마|말고|않|안 해)/]
+ ];
+ for(const [name,re] of negated)if(re.test(s))delete scores[name];
+ // 'A하지 말고 B해'에서는 뒤의 실제 행동을 우선한다.
+ if(/말고|대신/.test(s)){delete scores.stop;for(const [name,weight,re] of INTENT_RULES){if(re.test(s.slice(s.search(/말고|대신/)+2)))scores[name]=Math.max(scores[name]||0,weight+5)}}
+ let intent='free',best=0;
+ for(const [name,score] of Object.entries(scores)){if(score>best){intent=name;best=score}}
+ const neg=/(하지\s*마|하지마|하지\s*말|말아|그만|멈춰|멈추|중단|하지\s*않|안\s*돼)/.test(s);
+ const actions={status:'상태 확인',identity:'자기소개',stop:'행동 중지',interrupt:'행동 방해',observe:'살펴보기',interact:'대상과 상호작용',magic:'능력 사용',attack:'공격 시도',defend:'보호·방어',move:'이동',comfort:'위로·협력',wait:'기다리기',think:'생각하기',talk:'대화',reaction:'반응',question:'질문',free:'자유 행동'};
+ const emotion=/(고마|좋아|기뻐|안심|믿어|멋져|최고)/.test(s)?'positive':/(싫어|미워|화나|짜증|무서|두려|불안|실망)/.test(s)?'negative':'neutral';
+ return {intent,action:actions[intent],target,keywords,question,neg,emotion,text:s,confidence:Math.min(1,best/10),scores};
+}
+function recallFacts(query){
+ const terms=extractKeywords(cleanText(query));
+ if(!terms.length)return [];
+ return st.ai.facts.map((fact,index)=>({fact,index,score:terms.reduce((n,t)=>n+(keywordForms(t).some(form=>fact.toLowerCase().includes(form))?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.index-a.index).slice(0,4).map(x=>x.fact);
+}
+function rememberEntity(key,value){if(!key||!value)return;st.ai.memory.knownEntities[key]=value}
+function getMood(){const n=st.ai.moriTrust;return n>=6?'trusting':n>=3?'warm':n<=-3?'guarded':'anxious'}
+function moriLine(kind='normal'){
+ const mood=getMood();
+ const lines={
+  anxious:{normal:'“나, 나도 아직 무슨 일인지 모르겠어… 그래도 널 버리게 두진 않을 거야.”',help:'“정말 도와주는 거야? 고마워… 나도 용기 내 볼게.”',ask:'“나도 잘 모르겠어. 하지만 네가 말을 알아듣는다는 건 확실해.”'},
+  warm:{normal:'“이상하게 너랑 있으면 조금 안심돼. 이번에는 해낼 수 있을지도 몰라.”',help:'“역시 넌 내 편이구나. 나도 널 믿고 움직일게.”',ask:'“천천히 설명해 줄게. 우리 같이 방법을 찾아보자.”'},
+  trusting:{normal:'“네가 함께라면 괜찮아. 이번 시험도 반드시 통과해 보이겠어!”',help:'“고마워. 네 판단을 믿을게. 함께 해보자!”',ask:'“내가 아는 건 전부 말해줄게. 우린 한 팀이니까.”'},
+  guarded:{normal:'“아직 널 완전히 믿는 건 아니야. 그래도 상황은 같이 해결해야겠지.”',help:'“……도와주는 건 고마워. 조금은 믿어도 되겠네.”',ask:'“확실한 건 아직 없어. 직접 확인하는 게 좋겠어.”'}
+ };
+ return (lines[mood]||lines.anxious)[kind]||lines[mood].normal;
+}
+function addTrust(n,reason){st.ai.moriTrust=Math.max(-10,Math.min(10,st.ai.moriTrust+n));if(reason)rememberFact(reason)}
+function learnFromInput(raw,p){
+ const original=String(raw||'');
+ let m=original.match(/(?:내\s*이름은|내\s*이름이)\s*([가-힣A-Za-z0-9]{1,10}?)(?=이라고|라고|이야|야(?:$|[\s.!?,])|$|[.!?,])/);
+ if(!m)m=original.match(/나를\s*([가-힣A-Za-z0-9]{1,10}?)(?=이라고|라고|로\s*불러|라고\s*불러줘)/);
+ if(!m)m=original.match(/([가-힣A-Za-z0-9]{1,10})라고\s*불러(?:줘|라)?/);
+ if(m&&m[1]&&!['모리','교관','소환수','그냥','정말','이름'].includes(m[1])){st.ai.playerName=m[1];rememberEntity('playerName',m[1]);rememberFact('플레이어의 이름은 '+m[1]+'이다.')}
+ const forms=[['하얀 여우',['하얀 여우','흰 여우','여우']],['고양이',['고양이','냥이']],['늑대',['늑대','회색 늑대']],['토끼',['토끼']],['드래곤',['드래곤','용']],['정령',['정령']],['슬라임',['슬라임']],['강아지',['강아지','개']],['새',['새','새끼 새']]];
+ if(/나는|난\s|내\s*모습|내\s*몸|내가\s*바로|나의\s*종족/.test(original)){
+  const found=forms.find(([name,aliases])=>aliases.some(alias=>original.includes(alias)));
+  if(found){st.ai.playerForm=found[0];st.form=found[0];rememberEntity('playerForm',found[0]);rememberFact('플레이어의 모습은 '+found[0]+'이다.')}
+ }
+ if(/기억해|잊지\s*마|기억해 둬|기억해줘/.test(original)){
+  const short=original.replace(/기억해\s*둬|기억해줘|기억해|잊지\s*마/g,'').replace(/^[\s:은는이가을를]+/,'').trim();
+  if(short)rememberFact('플레이어가 기억해 달라고 한 내용: '+short);
+ }
+ if(/약속/.test(original)&&/(할게|하겠다|해줄게|지킬게)/.test(original))uniquePush(st.ai.memory.promises,original,20);
+ if(p.target==='모리'&&p.emotion==='negative')addTrust(-1,'플레이어가 모리에게 부정적으로 반응했다.');
+ else if(p.target==='모리'&&p.intent==='comfort')addTrust(2,'플레이어가 모리를 위로하거나 도왔다.');
+ else if(p.target==='모리'&&p.intent==='talk'&&p.emotion==='positive')addTrust(1,'플레이어가 모리에게 다정하게 말했다.');
+ if(p.target!=='상황')st.ai.lastTarget=p.target;
+ if(p.keywords.length){st.ai.lastTopic=p.keywords[0];addTopic(p.keywords)}
+}
+function chapterTag(){return ''}
+function statusReply(){
+ const form=st.ai.playerForm||st.form;
+ if(st.ai.scene==='summoning')return `모리가 네 앞에 조심스럽게 몸을 낮춘다. “괜찮아? 어디 아픈 데는 없어? 네가 어떤 모습이든 상관없어. 우선 네가 괜찮은지 알고 싶어.”`;
+ return `모리가 네 곁에 앉아 네 모습을 살핀다. “지금은 조금 익숙해진 것 같아. ${form}인 네 모습도 이제는 자연스러워. 불편한 곳이 있으면 바로 말해 줘. 같이 방법을 찾자.”`;
+}
+function askReply(raw,p){
+ const s=p.text;
+ if(/넌가|너야\??$|너는\s*누구|누구야|네가\s*모리/.test(s))return `모리가 자기 가슴을 가리키며 눈을 깜빡인다. “응? 나 말이야? 나는 모리야. 그럼 너는… 내 목소리를 알아듣는 거야?” 모리는 네 대답을 기다리며 살짝 미소 짓는다.`;
+ if(/방금|아까|마지막|직전/.test(s)&&/(뭐|무엇|행동|말|한)/.test(s)){
+  const previous=[...(st.hist||[])].reverse().find(m=>m.role==='user'&&m.content&&m.content!==raw&&m.content!=='첫 장면을 시작해줘.');
+  const said=previous?String(previous.content).slice(0,120):'';
+  return said?`모리가 네가 했던 말을 떠올린다. “아까 '${said}'라고 말했잖아. 내가 제대로 기억한 거 맞지?”`:`모리가 잠시 생각하다가 고개를 젓는다. “아직 네가 한 말을 제대로 기억할 만큼 대화를 나누진 못했어. 다시 말해 줄래?”`;
+ }
+ if(/몇\s*번|몇\s*회|대화\s*횟수/.test(s))return `모리가 작게 웃는다. “몇 번 이야기했는지는 세지 않았어. 난 네가 무슨 말을 하는지 놓치지 않으려고 계속 듣고 있었거든.”`;
+ if(/기억/.test(s)&&!/(기억해|기억해줘|기억해 둬)/.test(s)){
+  const recalled=recallFacts(raw);
+  return recalled.length?`모리가 네가 말한 일을 떠올리며 고개를 끄덕인다. “기억나. ${recalled[0]} 그때 네가 그렇게 말해 줬잖아.”`:`모리가 잠시 눈을 내리깐다. “미안해. 그건 아직 또렷하게 기억나지 않아. 어떤 일이었는지 조금만 더 알려 줄래?”`;
+ }
+ if(/신뢰|호감|관계/.test(s))return `모리는 네 눈을 바라보다가 조심스럽게 웃는다. “처음엔 조금 무서웠어. 하지만 지금은 네가 내 곁에 있어 준다는 걸 알아. 앞으로도 서로 알아가면 좋겠어.”`;
+ if(/룬|문양|소환진/.test(s)&&st.ai.flags.runeSeen)return `모리가 네가 가리킨 룬을 가까이 들여다본다. “응, 네가 찾아낸 그 희미한 문양 말이지? 빛이 끊긴 부분이 아직 남아 있어. 우리 같이 다시 살펴보자.”`;
+ if(/내\s*이름|내가\s*누구|내\s*정체/.test(s))return st.ai.playerName?`모리가 네 이름을 조심스럽게 불러 본다. “${st.ai.playerName}… 맞지? 이제 잊지 않을게. 넌 내 첫 번째 소환수이자, 지금 내 앞에 있는 소중한 동료야.”`:`모리가 고개를 갸웃한다. “아직 네 이름은 듣지 못했어. 네가 알려 주면 내가 제일 먼저 기억할게.”`;
+ if(/내\s*모습|무슨\s*모습|어떤\s*몸|몸이\s*뭐/.test(s))return `모리가 네 모습을 살피며 고개를 끄덕인다. “내가 보기엔 ${st.ai.playerForm||st.form} 모습이야. 혹시 네가 생각하는 모습이 따로 있어? 네가 알려 주는 게 가장 정확해.”`;
+ if(/모리/.test(s)&&/(괜찮|상태|누구|어떤|왜|무서|울)/.test(s))return `모리가 살짝 놀라더니 애써 웃는다. “나는 괜찮아. 조금 긴장했을 뿐이야. 네가 내 말을 들어 주니까… 생각보다 든든해.”`;
+ if(/교관|선생|교수/.test(s))return `모리가 네 옆으로 한 걸음 다가온다. “교관님은 엄격하지만, 지금은 우리를 지켜보고 있을 뿐이야. 너무 신경 쓰지 마. 우선 우리 둘이 어떻게 할지 정하자.”`;
+ if(/어디|장소|여기/.test(s))return `모리가 주변을 둘러본다. “여기는 소환 의식장이야. 우리가 처음 만난 곳이지. 조금 무섭지만… 이제 나 혼자 있는 건 아니네.”`;
+ if(/왜|이유|무슨\s*일|상황/.test(s))return `모리가 손끝을 만지작거리며 솔직하게 말한다. “나도 모든 걸 아는 건 아니야. 마지막으로 소환 의식을 했는데 네가 나타났어. 무섭기도 했지만, 네가 내 목소리에 반응해 줘서 정말 다행이야.”`;
+ if(/마나|마법|능력|힘/.test(s))return `모리가 네 주변에 남은 희미한 빛을 살핀다. “네 안에 마나가 있는 것 같아. 아직 어떤 능력인지는 모르겠어. 서두르지 말고 우리 같이 조금씩 알아보자.”`;
+ const recalled=recallFacts(raw);
+ if(recalled.length)return `모리가 기억을 더듬으며 대답한다. “네가 전에 말해 준 것 중에 ${recalled[0]}라는 이야기가 있었어. 내가 제대로 기억한 거지?”`;
+ return `모리가 네 표정을 살핀다. “음… 내가 질문을 조금 다르게 이해했을 수도 있어. 어떤 부분을 말하는 건지 한 번만 더 알려 줄래? 네 이야기를 듣고 싶어.”`;
+}
+function respondOpening(raw,p){
+ const a=st.ai;
+ if(p.intent==='status')return statusReply();
+ if(p.intent==='question')return askReply(raw,p);
+ if(p.intent==='identity')return st.ai.playerName?`모리가 네 이름을 천천히 따라 부른다. “${st.ai.playerName}… 예쁜 이름이네. 앞으로 그렇게 부를게.” 모리는 네 모습을 한 번 더 확인하고 살며시 미소 짓는다.`:`모리가 네 말을 놓치지 않으려는 듯 가까이 다가온다. “네가 어떤 모습인지, 어떤 이름인지 알려 줄래? 내가 기억해 둘게.”`;
+ if(p.intent==='observe'){
+  if(!a.flags.runeSeen){a.flags.runeSeen=true;rememberFact('소환진의 바깥쪽 세 번째 룬이 희미하게 끊겨 있고 빛의 실이 모리의 손목까지 이어져 있음을 발견했다.');}
+  return `네가 소환진을 살피자 바깥쪽 룬 하나가 희미하게 깜빡인다. 가느다란 빛의 선이 그 룬에서 모리의 손목까지 이어져 있어. 모리도 네 시선을 따라 손목을 내려다본다. “이 빛… 나한테 이어져 있었구나. 혹시 네가 뭔가 느낄 수 있어?”`;
+ }
+ if(p.intent==='stop')return `네가 움직임을 멈추자 모리도 숨을 죽인다. “알겠어. 잠깐 기다릴게. 무리하지 않아도 돼.” 모리는 네가 편해질 때까지 손을 내민 채 기다린다.`;
+ if(p.intent==='interrupt'||p.intent==='defend'){
+  a.flags.contractSecured=true;a.scene='review';a.flags.metMori=true;addTrust(2,'플레이어가 소환 계약이 끊기지 않도록 행동했다.');
+  return `네 행동과 동시에 소환진의 빛이 흔들린다. 모리의 손목에 이어진 가느다란 빛이 다시 이어지고, 모리가 네 주위를 감싸듯 두 손을 모은다. “끊어지지 않았어…! 네가 나를 도와준 거야?” 모리는 안도의 숨을 내쉬며 너를 꼭 바라본다. “고마워. 이제 우리 같이 방법을 찾자.”`;
+ }
+ if(p.intent==='magic'){
+  a.mana=Math.max(0,a.mana-1);a.flags.contractSecured=true;a.scene='review';a.flags.metMori=true;addTrust(2,'플레이어가 소환진에 마나를 흘려 계약을 지켰다.');
+  return `네 안에서 따뜻한 빛이 피어나 소환진 위로 번진다. 모리의 손목에 이어졌던 빛이 안정되자 모리가 놀란 얼굴로 너를 바라본다. “방금 네가 한 거야? 정말 대단해…!” 모리는 떨리던 손을 가슴에 얹고 웃는다. “우리, 해낼 수 있을지도 몰라.”`;
+ }
+ if(p.intent==='talk'&&p.target==='교관')return `네가 교관에게 말을 건네자 모리가 네 옆에서 조용히 지켜본다. 교관은 짧게 대답한다. “계약은 잠시 보류하겠다. 하지만 관찰은 계속하겠다.” 모리는 네 쪽으로 몸을 기울여 작은 목소리로 속삭인다. “고마워. 네가 침착하게 말해 줘서 다행이야.”`;
+ if(p.intent==='comfort'||(p.intent==='talk'&&p.target==='모리')){
+  a.flags.metMori=true;a.flags.contractSecured=true;a.scene='review';
+  return `네가 모리에게 말을 건네자 모리의 눈이 동그랗게 커진다. “내 목소리가 들리는 거야…?” 모리는 네 대답을 기다리며 조심스럽게 손을 내민다. 네가 반응하자 굳어 있던 표정이 조금 풀린다. “다행이다. 나 혼자가 아니구나. 같이 여기서 나가 보자.”`;
+ }
+ if(p.intent==='interact'){
+  if(a.flags.runeSeen){a.flags.contractSecured=true;a.scene='review';addTrust(2,'플레이어가 발견한 룬에 직접 개입해 계약의 흐름을 바꾸었다.');return `네가 희미한 룬에 닿자 끊어졌던 빛이 이어진다. 모리의 손목에 있던 문양도 따뜻하게 빛나고, 모리는 네 쪽으로 몸을 숙인다. “네가 연결해 준 거야? 이제 우리 계약이 안정된 것 같아.” 모리는 안도의 숨을 내쉬며 네 이름을 묻고 싶다는 듯 입을 연다.`;}
+  return `네가 소환진에 손을 대자 잔물결 같은 빛이 퍼진다. 모리가 네 옆에 무릎을 꿇고 문양을 살핀다. “조금만 더 가까이 봐도 될까? 우리 같이 살펴보자.”`;
+ }
+ if(p.intent==='attack'){
+  a.flags.contractSecured=true;a.scene='review';a.flags.metMori=true;addTrust(1,'플레이어가 위험을 감수하고 의식에 개입했다.');
+  return `네 몸에서 퍼져 나온 마나가 둥근 파동이 되어 소환진을 흔든다. 모리는 깜짝 놀라 너를 바라보다가 두 손으로 조심스럽게 감싼다. “괜찮아? 갑자기 힘을 쓴 거지? 무리하지 마.” 모리의 목소리에는 걱정과 안도가 함께 묻어난다.`;
+ }
+ if(p.intent==='move')return `네가 움직이려 하자 소환진이 은은하게 반응한다. 아직 쉽게 벗어날 수는 없는 듯해. 모리가 네 앞에 손을 내민다. “조금만 기다려 줘. 내가 방법을 찾아볼게. 우리 같이 나가자.”`;
+ if(p.intent==='wait'){
+  a.turns++;return `잠시 침묵이 흐른다. 모리는 네 곁에 앉아 손목의 빛을 살핀다. “조금 전보다 빛이 약해졌어. 네가 괜찮다면… 나랑 조금만 더 있어 줄래?”`;
+ }
+ if(p.intent==='reaction'||p.intent==='talk')return `네 반응에 모리의 눈이 커진다. “정말 내 말이 들리는 거야? 그럼… 내 이름은 모리야.” 모리는 긴장한 듯 웃으며 네 대답을 기다린다. “너는 뭐라고 불러 주면 돼?”`;
+ return `모리가 네 움직임을 유심히 바라본다. “혹시 나한테 뭔가 말하려는 거야? 천천히 해도 돼. 내가 잘 들어 볼게.” 모리는 네가 다음에 무엇을 할지 기다린다.`;
+}
+function respondReview(raw,p){
+ const a=st.ai;
+ let reply;
+ if(p.intent==='talk'&&p.target==='교관')reply=`교관은 짧게 고개를 끄덕인다. “당분간 계약을 유지하겠다.” 교관이 자리를 떠나자 모리가 네게 다가온다. “이제 괜찮아. 네가 내 곁에 있어 줘서 정말 다행이야.”`;
+ else if(p.intent==='talk'&&p.target==='모리'||p.intent==='comfort')reply=`모리는 네 곁에 바짝 다가와 조심스럽게 너를 감싼다. “정말 다행이야… 네가 여기 있어 줘서.” 모리는 한참 네 모습을 바라보다가 작은 미소를 짓는다. “이제 우리 둘이서 천천히 알아가자.” ${moriLine('help')}`;
+ else if(p.intent==='observe')reply=`주변이 조용해지자 모리가 네 곁에서 소환 기록을 살핀다. 기록의 이름 칸은 비어 있고, 가장자리에 작은 별 모양 문자가 빛난다. 모리가 손가락으로 그 문양을 따라 그린다. “이 표시가 네 정체에 대한 단서일지도 몰라. 나랑 같이 찾아볼래?”`;
+ else if(p.intent==='magic')reply=`네가 마나를 움직이자 손바닥만 한 빛이 네 앞에 맺힌다. 모리는 눈을 반짝이며 그 빛을 바라본다. “이번엔 안정적으로 유지됐어! 나도 옆에서 도와줄게. 우리 조금씩 연습해 보자.”`;
+ else if(p.intent==='move')reply=`모리가 네가 따라오는지 확인하며 천천히 걸음을 옮긴다. “답답했지? 이제 밖으로 나가자. 네가 가고 싶은 곳부터 같이 가 보자.” 모리는 네 속도에 맞춰 걸으며 가끔 뒤돌아본다.`;
+ else reply=`모리는 네 곁에 앉아 안도의 숨을 내쉰다. “이제 조금 괜찮아졌어. 그런데 우리 앞으로 어떻게 지내면 좋을까?” 모리는 네 대답을 기다린다. ${moriLine('normal')}`;
+ a.scene='academy';a.chapter=2;a.flags.academyEntered=true;rememberFact('모리와 함께 소환 의식장을 나와 새로운 생활을 시작했다.');
+ return reply;
+}
+function respondAcademy(raw,p){
+ const a=st.ai;
+ if(p.intent==='status')return statusReply();
+ if(p.intent==='question')return askReply(raw,p);
+ if(p.intent==='identity')return `모리가 네 소개를 듣고 환하게 웃는다. “이제 네 이름도, 네가 어떤 모습인지도 알게 됐어. 앞으로는 더 많이 알아가자.”`;
+ if(p.intent==='observe')return `네가 주변을 살피자 모리도 네 옆에 다가와 같은 곳을 바라본다. 벽에 낡은 문양이 보이지만 글자는 일부 지워져 있어. 모리가 조심스럽게 먼지를 털어 낸다. “이거 혹시 네 소환과 관련 있을까? 나랑 같이 읽어 보자.”`;
+ if(p.intent==='comfort'||p.intent==='talk'){
+  if(p.target==='모리')addTrust(1,'플레이어가 학원에서 모리와 교류했다.');
+  return `모리는 네 말을 가만히 듣는다. ${moriLine(p.intent==='comfort'?'help':'normal')} 모리는 네 옆에 앉아 네가 더 이야기할 수 있도록 기다린다.`;
+ }
+ if(p.intent==='magic'){
+  if(a.mana>0)a.mana--;rememberFact('모리와 함께 마나를 사용하는 연습을 했다.');
+  return `네가 마나를 모으자 작은 빛의 고리가 손끝에 맺힌다. 모리는 바로 옆에서 손뼉을 친다. “이번엔 훨씬 안정적이야! 다음에는 내가 박자를 맞춰 줄게. 같이 해 보자.”`;
+ }
+ if(p.intent==='move'){
+  const place=/도서관|책/.test(p.text)?'도서관':/훈련|연습장|연무장/.test(p.text)?'훈련장':/기숙사|방/.test(p.text)?'기숙사':/교실|수업/.test(p.text)?'교실':'복도';
+  rememberFact('모리와 '+place+'으로 이동했다.');
+  return `모리는 네가 가려는 방향을 확인하고 먼저 걸음을 옮긴다. “좋아, ${place}으로 가자. 네가 지루하지 않게 내가 아는 것도 알려 줄게.” 모리는 네가 잘 따라오는지 몇 걸음마다 뒤돌아본다.`;
+ }
+ if(p.intent==='attack'||p.intent==='defend'||p.intent==='interrupt')return `네 움직임에 모리가 깜짝 놀라지만 곧 네 곁으로 다가온다. “괜찮아? 다친 데는 없어? 다음엔 나한테 먼저 알려 줘. 내가 옆에서 도울게.”`;
+ if(p.intent==='wait')return `모리는 네 옆에 앉아 노트를 덮는다. “오늘은 조금 쉬어도 괜찮아. 나도 너랑 이렇게 이야기하는 시간이 좋아.”`;
+ return `모리가 고개를 살짝 기울인다. “그게 무슨 뜻인지 조금만 더 알려 줄래? 네가 생각하는 걸 듣고 싶어.”`;
+}
+const CHAPTERS=[
+ '1장 낙제생의 소환수: 도감에 없다며 무시당하지만 사흘 뒤 평가까지 유예를 얻는다.',
+ '2장 아카데미 생활: 수업과 훈련을 겪으며 유대를 쌓고 첫 능력에 눈뜬다.',
+ '3장 라이벌 결투: 명문가 학생과 강한 소환수에게 도전받는다.',
+ '4장 실전 던전: 강한 마물을 만나 동료를 지키며 진화한다.',
+ '5장 소환수 대항전: 결승에서 상급 가문이 계약을 빼앗으려 한다.'
+];
+// 오래된 대화를 AI로 요약해 둔다 (대형 AI를 켰을 때만)
+async function remember(mine){
+ if(!window.SummonBigAI?.isReady()||st.hist.length-(st.memoAt||0)<10)return;
+ const end=st.hist.length;
+ const old=st.hist.slice(st.memoAt||0,end).map(m=>(m.role==='user'?'플레이어: ':'이야기: ')+m.content.slice(0,300)).join('\n');
+ try{
+  const sum=await window.SummonBigAI.reply([{role:'user',content:'이전 요약:\n'+(st.memo||'없음')+'\n새 대화:\n'+old}],'중요한 사건, 이름, 약속, 능력만 한국어 6줄 이내로 요약한다.');
+  if(mine===run){st.memo=sum.slice(0,900);st.memoAt=end;save()}
+ }catch(e){}
+}
+async function getReply(history,SYSTEM,onText){
+ const last=[...history].reverse().find(m=>m.role==='user');
+ if(!last)return '무슨 행동을 할까?';
+ // 대형 모델을 불러온 경우에는 언어 모델이 실제 응답을 생성한다.
+ if(window.SummonBigAI?.isReady()) return await window.SummonBigAI.reply(history,SYSTEM,onText);
+ // 대형 모델을 불러오기 전에는 기존 로컬 프로토타입으로 작동한다.
+ return localAI.respond(last.content);
+}
+const localAI={
+ respond(raw){
+  migrateAI();
+  const p=parseIntent(raw);
+  learnFromInput(raw,p);
+  st.ai.turns++;st.ai.sceneTurns++;st.ai.lastIntent=p.intent;st.ai.lastTarget=p.target;if(p.intent!=='status'&&p.intent!=='question'){st.ai.lastAction=p.action;st.ai.lastTopic=p.topic||p.action||st.ai.lastTopic;}
+  let reply;
+  if(p.intent==='status')reply=statusReply();
+  else if(p.intent==='question')reply=askReply(raw,p);
+  else if(!st.ai.flags.contractSecured)reply=respondOpening(raw,p);
+  else if(st.ai.scene==='review')reply=respondReview(raw,p);
+  else reply=respondAcademy(raw,p);
+  if(p.intent!=='status'&&p.intent!=='question'){
+   const note=`플레이어가 ${p.action||'자유 행동'}을 했다${p.target!=='상황'?' ('+p.target+')':''}.`;
+   rememberFact(note);
+  }
+  reply=String(reply||'').replace(/^\s*\[\d+장[^\]]*\]\s*/,'').trim();
+  save();
+  return reply;
+ }
+};
+const save=()=>{try{if(st.hist.length>240)st.hist=st.hist.slice(-240);localStorage.setItem(KEY,JSON.stringify(st))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...st,hist:st.hist.slice(-80)}))}catch(x){}}};
+function bubble(role,t){const d=document.createElement('div');d.className='m '+role;d.textContent=t;$('log').append(d);$('log').scrollTop=1e9;return d}
+function render(){$('log').replaceChildren();st.hist.forEach((m,i)=>{if(!i)return;bubble(m.role,m.content)})}
+async function turn(text){
+ if(busy||!text)return;
+ busy=true;$('send').disabled=true;
+ const mine=run;
+ bubble('user',text);
+ const out=bubble('assistant','생각하는 중…');
+ try{
+  // 대형 모델 모드에서도 기존 상태/사건 추적을 갱신해 기억을 시스템 프롬프트에 반영한다.
+  const ch=st.ch||1;
+  const goal=ch>5?'엔딩: 그동안의 선택에 맞춰 (가) 모리와 최강의 콤비 (나) 전설의 소환수 (다) 현대로 돌아갈지 선택 중 하나로 마무리하고 "- 끝 -"을 쓴다.':CHAPTERS[ch-1];
+  $('mode').textContent=(window.SummonBigAI?.isReady()?'대형 AI 답변':'기본 답변 (대형 AI 미연결)')+' · '+(ch>5?'엔딩':ch+'장');
+  const SYSTEM=`너는 '눈 떠보니 소환수'의 등장인물 모리다. 너는 AI 도우미나 게임 해설자가 아니라 이야기 속 모리로 직접 말한다.
+[인물] 모리는 별우물 마법학원의 견습 소환사다. 겁이 조금 많지만 고집이 있고, 상대를 소중히 여기며 솔직하게 반응한다. 플레이어는 모리가 소환한 존재다. 플레이어의 이름과 모습은 대화에서 실제로 알려진 경우에만 사용한다.
+[관계와 진행] 대화의 중심은 모리와 플레이어의 관계다. 모리의 감정, 말투, 태도는 이전 대화에 따라 자연스럽게 이어진다. 모르는 설정을 사실처럼 만들지 말고, 필요한 경우 모리답게 되물어본다.
+[출력 규칙] 항상 자연스러운 한국어로 답한다. 장 제목, 시스템 안내, 세계관 백과사전식 설명, AI나 모델에 대한 설명을 먼저 꺼내지 않는다. 플레이어가 직접 물어본 경우에만 필요한 만큼 설명한다. 대사는 모리의 말이 중심이고, 짧은 행동 묘사는 필요할 때만 괄호나 서술로 덧붙인다. 보통 2~5문장으로 답한다. 플레이어의 생각·감정·대사·행동을 대신 결정하지 않는다. 질문에는 질문의 핵심에 답하고, 짧은 질문도 앞선 대화와 연결해 이해한다. 이전에 말한 사실을 번복하지 않는다.
+[모리의 말투 예시: 분위기만 참고하고 문장을 그대로 반복하지 않는다]\n플레이어: 괜찮아?\n모리: (눈가를 쓱 닦으며) 괘, 괜찮아! 조금 놀란 것뿐이야. 너야말로 다친 데 없지?\n플레이어: 저 사람 마음에 안 들어.\n모리: 쉿, 들려! …사실 나도 조금 그래.\n플레이어: 내가 이길게.\n모리: 정말? 그럼 나도 도망 안 칠게. 같이 하는 거야, 약속!\n플레이어: 배고파.\n모리: 소환수도 배가 고프구나! 내 간식 빵인데… 반만, 아니, 다 먹어.\n[현재 장의 목표] ${goal}\n이 목표가 이야기 속에서 확실히 이루어진 답에만 맨 끝에 [다음장]을 붙인다. 목표 쪽으로 사건을 조금씩 진행하되 플레이어의 행동은 받아준다. 교관이나 라이벌 같은 다른 인물의 행동은 짧게 서술한다.\n[지금까지의 요약]\n${st.memo||'아직 없음'}\n이야기를 설명하는 해설자가 되지 말고, 바로 모리로서 플레이어에게 반응해.`;
+  const reply=await getReply([...st.hist,{role:'user',content:text}],SYSTEM,t=>{if(mine===run){out.textContent=t.replace(/\[다음장\]?/g,'');$('log').scrollTop=1e9}});
+  if(mine!==run)return;
+  const next=reply.includes('[다음장]');
+  const clean=reply.replace(/\[다음장\]/g,'').trim();
+  if(next&&ch<=5){st.ch=ch+1;$('mode').textContent='대형 AI 답변 · '+(st.ch>5?'엔딩':st.ch+'장')}
+  out.textContent=clean;
+  st.hist.push({role:'user',content:text},{role:'assistant',content:clean});save();
+  await remember(mine);
+ }catch(e){
+  if(mine!==run)return;
+  out.textContent='답을 만들지 못했어. 다른 표현으로 다시 시도해줘.';$('text').value=text;
+ }
+ busy=false;$('send').disabled=false;
+}
+const OPEN="“제발… 이번만은 나와 줘.”\n\n눈앞이 천천히 밝아진다. 희미한 빛이 가라앉은 소환진 한가운데, 작은 몸으로 깨어난 너를 한 소녀가 내려다보고 있다.\n\n소녀는 눈가가 촉촉한 채 조심스럽게 손을 내민다. “안녕… 나는 모리야. 내 목소리 들려? 너 괜찮아?”\n\n뒤쪽에서 누군가 의식을 중단하라고 말하지만, 모리는 물러서지 않는다. “잠깐만요. 이 아이와 먼저 이야기해 볼래요.”\n\n모리는 다시 너를 바라본다. “네가 누구든 괜찮아. 우선… 나한테 대답해 줄래?”";
+function start(){const tokenizerState=st.ai?.tokenizer;st.ai=makeAIState();if(tokenizerState)st.ai.tokenizer=tokenizerState;st.hist=[{role:'user',content:'첫 장면을 시작해줘.'},{role:'assistant',content:OPEN}];save();render();st.ch=1;st.memo='';st.memoAt=0;save()}
+function setPic(u){document.body.style.setProperty('--pic',`url(${u})`);document.body.classList.add('pic')}
+$('pic').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const i=await createImageBitmap(f),k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.82);setPic(u);try{localStorage.setItem(KEY+'-pic',u)}catch(x){}}catch(x){bubble('assistant','이 그림은 열 수 없어. 다른 파일로 해줘.')}e.target.value=''};
+$('send').onclick=()=>{if(busy||!st.hist.length)return;const t=$('text').value.trim();$('text').value='';turn(t)};
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('send').click()};
+$('reset').onclick=()=>{run++;busy=false;$('send').disabled=false;start()};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.hist)&&x.hist.length)st=x;const u=localStorage.getItem(KEY+'-pic');if(u)setPic(u)}catch(e){}
+migrateAI();
+</script>
+
+<script type="module">
+(() => {
+  let engine = null;
+  let loading = false;
+  let loadedModelId = '';
+  const $id = (id) => document.getElementById(id);
+  const setStatus = (message, progress = null, badge = null) => {
+    const status = $id('llmStatus');
+    const bar = $id('llmProgressBar');
+    const b = $id('llmBadge');
+    if (status) status.textContent = message;
+    if (bar && progress !== null) bar.style.width = `${Math.max(0, Math.min(100, progress * 100))}%`;
+    if (b && badge) b.textContent = badge;
+  };
+  const MODEL_LABELS = {
+    'Qwen2.5-0.5B-Instruct-q4f16_1-MLC': 'Qwen2.5 0.5B',
+    'Qwen2.5-1.5B-Instruct-q4f16_1-MLC': 'Qwen2.5 1.5B'
+  };
+  async function loadModel() {
+    if (loading) return;
+    if (engine) {
+      setStatus(`${MODEL_LABELS[loadedModelId] || loadedModelId} 모델이 이미 준비됐어. 이제 모리와 대화하면 이 모델이 답변해.`, 1, '대형 AI 실행 중');
+      return;
+    }
+    if (!window.isSecureContext || (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1')) {
+      setStatus('HTTPS 주소가 필요해. 휴대폰에서 HTML 파일을 content:// 또는 file:// 로 직접 열지 말고 GitHub Pages 주소처럼 https:// 로 시작하는 페이지에서 열어 줘.', 0, 'HTTPS 필요');
+      return;
+    }
+    if (!navigator.gpu) {
+      setStatus('이 브라우저에서 WebGPU를 찾지 못했어. 최신 Chrome과 WebGPU 지원 기기가 필요해. 현재는 기존 기본 엔진을 계속 사용할 수 있어.', 0, 'WebGPU 미지원');
+      return;
+    }
+    loading = true;
+    const button = $id('loadBigModel');
+    const select = $id('llmModel');
+    if (button) button.disabled = true;
+    if (select) select.disabled = true;
+    const modelId = select?.value || 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+    setStatus('GPU 사용 가능 여부 확인 중…', 0.02, '준비 중');
+    try {
+      const adapter = await navigator.gpu.requestAdapter();
+      if (!adapter) throw new Error('WebGPU 어댑터를 사용할 수 없어. 기기나 브라우저가 해당 모델을 지원하지 않을 수 있어.');
+      setStatus('AI 실행 엔진을 불러오는 중…', 0.05, '엔진 다운로드');
+      const webllm = await import('https://esm.run/@mlc-ai/web-llm@0.2.89');
+      const created = await webllm.CreateMLCEngine(modelId, {
+        initProgressCallback: (report) => {
+          const text = report?.text || '모델 파일 준비 중…';
+          const progress = typeof report?.progress === 'number' ? report.progress : 0;
+          setStatus(text, progress, '모델 다운로드·초기화');
+        }
+      });
+      engine = created;
+      loadedModelId = modelId;
+      setStatus(`${MODEL_LABELS[modelId] || modelId} 준비 완료. 이제부터 모리의 답변은 이 대형 언어 모델이 직접 생성해.`, 1, '대형 AI 실행 중');
+      document.getElementById('mode').textContent = '대형 AI 준비 완료';
+      try { localStorage.setItem('summon-llm-model', modelId); } catch (_) {}
+    } catch (error) {
+      const message = error?.message || String(error);
+      setStatus(`대형 AI를 불러오지 못했어. ${message}\n기존 기본 엔진은 계속 사용할 수 있어. HTTPS, WebGPU, 메모리 여유, 인터넷 연결을 확인해 줘.`, 0, '불러오기 실패');
+    } finally {
+      loading = false;
+      if (button) button.disabled = false;
+      if (select) select.disabled = false;
+    }
+  }
+  async function reply(history, baseSystem, onText) {
+    if (!engine) throw new Error('대형 AI 모델이 아직 준비되지 않았어.');
+    const state = (Array.isArray(history) ? history : []).slice(-14)
+      .filter(m => m && (m.role === 'user' || m.role === 'assistant'))
+      .map(m => ({ role: m.role, content: String(m.content || '').slice(0, 1800) }));
+    const messages = [
+      { role: 'system', content: String(baseSystem || '너는 모리다. 한국어로 모리답게 대화한다.').slice(0, 7000) },
+      ...state
+    ];
+    const result = await engine.chat.completions.create({
+      messages,
+      temperature: 0.82,
+      top_p: 0.9,
+      stream: true,
+      max_tokens: 350,
+      presence_penalty: 0.25,
+      frequency_penalty: 0.15
+    });
+    let text = '';
+    for await (const chunk of result) {
+      text += chunk?.choices?.[0]?.delta?.content || '';
+      onText?.(text);
+    }
+    if (!text || !String(text).trim()) throw new Error('모델이 빈 답변을 반환했어. 다시 시도해 줘.');
+    return String(text).replace(/^\s*<think>[\s\S]*?<\/think>\s*/i, '').trim();
+  }
+  window.SummonBigAI = {
+    isReady: () => !!engine,
+    reply,
+    load: loadModel,
+    getModel: () => loadedModelId
+  };
+  const saved = (() => { try { return localStorage.getItem('summon-llm-model'); } catch (_) { return null; } })();
+  if (saved && $id('llmModel') && [...$id('llmModel').options].some(o => o.value === saved)) $id('llmModel').value = saved;
+  $id('loadBigModel')?.addEventListener('click', loadModel);
+})();
+</script>
+
+</body>
+</html>
